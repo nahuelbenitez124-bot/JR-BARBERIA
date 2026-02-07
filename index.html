@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#FF6B35">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Barbería">
+    
+    <link rel="manifest" href="manifest.json">
+    
+    <title>💈 Barbería</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Montserrat', sans-serif; background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%); color: #fff; min-height: 100vh; padding: 15px; }
+        .container { max-width: 1600px; margin: 0 auto; }
+        .install-banner { background: linear-gradient(135deg, #27AE60, #229954); padding: 15px; border-radius: 15px; margin-bottom: 20px; text-align: center; display: none; }
+        .install-banner.show { display: block; }
+        .install-btn { background: white; color: #27AE60; border: none; padding: 12px 30px; border-radius: 25px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+        header { text-align: center; margin-bottom: 25px; }
+        h1 { font-family: 'Bebas Neue', cursive; font-size: 3rem; background: linear-gradient(45deg, #FF6B35, #F7931E); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab { background: #333; border: 2px solid #444; padding: 10px 18px; border-radius: 25px; color: #fff; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+        .tab.active { background: linear-gradient(45deg, #FF6B35, #F7931E); border-color: #FF6B35; }
+        .panel { display: none; }
+        .panel.active { display: block; }
+        .section { background: #2a2a2a; border-radius: 18px; padding: 22px; margin-bottom: 20px; }
+        .section-title { font-family: 'Bebas Neue', cursive; font-size: 1.9rem; color: #FF6B35; margin-bottom: 18px; text-align: center; }
+        .barberos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+        .barbero-card { background: linear-gradient(135deg, #333, #444); border-radius: 14px; padding: 18px; border: 2px solid #555; }
+        .barbero-name { font-family: 'Bebas Neue', cursive; font-size: 1.7rem; color: #FF6B35; margin-bottom: 12px; text-align: center; }
+        .service-buttons { display: grid; gap: 8px; }
+        .service-btn { background: #1a1a1a; border: 2px solid #666; padding: 14px; border-radius: 10px; color: #fff; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+        .service-btn:active { background: #F7931E; border-color: #F7931E; transform: scale(0.95); }
+        .totales-generales { background: linear-gradient(135deg, #2C3E50, #34495E); border-radius: 18px; padding: 22px; margin-bottom: 20px; text-align: center; }
+        .totales-generales.ganancias { background: linear-gradient(135deg, #27AE60, #229954); }
+        .general-title { font-family: 'Bebas Neue', cursive; font-size: 1.7rem; color: #fff; margin-bottom: 18px; }
+        .general-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+        .general-stat { background: rgba(255,255,255,0.12); padding: 16px; border-radius: 14px; }
+        .general-stat-label { font-size: 0.82rem; color: rgba(255,255,255,0.85); margin-bottom: 6px; text-transform: uppercase; }
+        .general-stat-value { font-family: 'Bebas Neue', cursive; font-size: 2.3rem; color: #fff; }
+        .barbero-section { background: #2a2a2a; border-radius: 18px; padding: 22px; margin-bottom: 18px; border-left: 5px solid #FF6B35; }
+        .barbero-title-big { font-family: 'Bebas Neue', cursive; font-size: 2.3rem; color: #FF6B35; margin-bottom: 18px; }
+        .servicios-detalle { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 11px; margin-bottom: 18px; }
+        .servicio-card { background: #1a1a1a; padding: 16px; border-radius: 12px; text-align: center; border: 2px solid #333; }
+        .servicio-nombre { font-size: 0.8rem; color: #aaa; margin-bottom: 8px; text-transform: uppercase; }
+        .servicio-cantidad { font-family: 'Bebas Neue', cursive; font-size: 2.3rem; color: #fff; margin-bottom: 4px; }
+        .servicio-subtotal { font-size: 0.95rem; color: #F7931E; font-weight: 600; }
+        .totales-barbero { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; background: linear-gradient(135deg, #FF6B35, #F7931E); padding: 18px; border-radius: 14px; margin-bottom: 14px; }
+        .total-item { text-align: center; }
+        .total-item-label { font-size: 0.85rem; color: rgba(255,255,255,0.92); margin-bottom: 6px; text-transform: uppercase; }
+        .total-item-value { font-family: 'Bebas Neue', cursive; font-size: 2rem; color: #fff; }
+        .distribucion-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+        .dist-card { padding: 16px; border-radius: 12px; border: 2px solid; }
+        .dist-card.barbero { background: rgba(39, 174, 96, 0.2); border-color: #27AE60; }
+        .dist-card.barberia { background: rgba(241, 196, 15, 0.2); border-color: #F1C40F; }
+        .dist-label { font-size: 0.82rem; margin-bottom: 8px; text-transform: uppercase; font-weight: 600; }
+        .dist-card.barbero .dist-label { color: #27AE60; }
+        .dist-card.barberia .dist-label { color: #F39C12; }
+        .dist-value { font-family: 'Bebas Neue', cursive; font-size: 1.9rem; }
+        .dist-card.barbero .dist-value { color: #27AE60; }
+        .dist-card.barberia .dist-value { color: #F39C12; }
+        .notification { position: fixed; top: 20px; left: 20px; right: 20px; max-width: 400px; margin: 0 auto; background: #27AE60; color: white; padding: 16px; border-radius: 12px; z-index: 10000; text-align: center; font-weight: 600; }
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            .barberos-grid, .totales-barbero, .distribucion-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="installBanner" class="install-banner">
+            <div style="font-weight:700; margin-bottom:8px;">📱 Instalá la App</div>
+            <div style="font-size:0.9rem; margin-bottom:10px;">Agregá a tu pantalla de inicio</div>
+            <button class="install-btn" id="installBtn">Instalar</button>
+        </div>
+
+        <header>
+            <h1>💈 BARBERÍA</h1>
+            <p style="color:#aaa;">Control de Cortes y Ganancias</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('registro')">✂️ Registrar</button>
+            <button class="tab" onclick="switchTab('diario')">📊 Hoy</button>
+            <button class="tab" onclick="switchTab('semanal')">📅 Semana</button>
+            <button class="tab" onclick="switchTab('mensual')">📆 Mes</button>
+            <button class="tab" onclick="switchTab('anual')">📈 Año</button>
+        </div>
+
+        <div id="registro" class="panel active">
+            <div class="section">
+                <div class="section-title">REGISTRAR CORTE</div>
+                <div class="barberos-grid" id="registroGrid"></div>
+            </div>
+        </div>
+
+        <div id="diario" class="panel">
+            <div class="totales-generales">
+                <div class="general-title">📊 TOTALES DE HOY</div>
+                <div class="general-stats" id="totalesHoy"></div>
+            </div>
+            <div class="totales-generales ganancias">
+                <div class="general-title">💰 GANANCIAS DE HOY</div>
+                <div class="general-stats" id="gananciasHoy"></div>
+            </div>
+            <div id="resumenHoy"></div>
+        </div>
+
+        <div id="semanal" class="panel">
+            <div class="totales-generales">
+                <div class="general-title">📅 TOTALES DE LA SEMANA</div>
+                <div class="general-stats" id="totalesSemana"></div>
+            </div>
+            <div class="totales-generales ganancias">
+                <div class="general-title">💰 GANANCIAS DE LA SEMANA</div>
+                <div class="general-stats" id="gananciasSemana"></div>
+            </div>
+            <div id="resumenSemana"></div>
+        </div>
+
+        <div id="mensual" class="panel">
+            <div class="totales-generales">
+                <div class="general-title">📆 TOTALES DEL MES</div>
+                <div class="general-stats" id="totalesMes"></div>
+            </div>
+            <div class="totales-generales ganancias">
+                <div class="general-title">💰 GANANCIAS DEL MES</div>
+                <div class="general-stats" id="gananciasMes"></div>
+            </div>
+            <div id="resumenMes"></div>
+        </div>
+
+        <div id="anual" class="panel">
+            <div class="totales-generales">
+                <div class="general-title">📈 TOTALES DEL AÑO</div>
+                <div class="general-stats" id="totalesAno"></div>
+            </div>
+            <div class="totales-generales ganancias">
+                <div class="general-title">💰 GANANCIAS DEL AÑO</div>
+                <div class="general-stats" id="gananciasAno"></div>
+            </div>
+            <div id="resumenAno"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
